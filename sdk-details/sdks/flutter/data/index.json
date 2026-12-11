@@ -4353,6 +4353,18 @@
       ]
     },
     {
+      "engine": "95122026668d749d712dbdb069255e7385e5029f",
+      "releases": [
+        {
+          "flutter": "3.50.3",
+          "dart": "3.14.3",
+          "channel": "stable",
+          "framework": "493b58a7f990b9f69491a0116208c713946ece77",
+          "release_date": "2026-12-10T23:52:27.277765Z"
+        }
+      ]
+    },
+    {
       "engine": "968e2945c75c817f594e2e737bdd7bf68cba6bc0",
       "releases": [
         {
