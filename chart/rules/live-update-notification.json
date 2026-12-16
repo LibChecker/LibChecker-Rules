@@ -1,6 +1,6 @@
 {
     "id": "official.live-update-notification",
-    "revision": 3,
+    "revision": 4,
     "source": "official",
     "releaseChannel": "preview-only",
     "title": {
@@ -20,7 +20,8 @@
     },
     "icon": {
         "asset": "icons/live-update-notification.svg",
-        "renderMode": "monochrome"
+        "renderMode": "monochrome",
+        "tintRole": "on_surface"
     },
     "calculation": {
         "kind": "predicate",

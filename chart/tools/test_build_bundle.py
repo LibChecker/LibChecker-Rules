@@ -145,6 +145,7 @@ class BuildChartBundleTest(unittest.TestCase):
             rule for rule in read_rules(self.chart_dir) if rule["id"] == "official.live-update-notification"
         )
         self.assertEqual("monochrome", rule["icon"]["renderMode"])
+        self.assertEqual("on_surface", rule["icon"].get("tintRole"))
 
     def test_flutter_rule_preserves_brand_colors(self) -> None:
         flutter_rule = next(

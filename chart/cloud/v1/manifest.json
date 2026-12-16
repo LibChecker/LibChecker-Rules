@@ -1,7 +1,7 @@
 {
-    "bundleSha256": "4717a631f5be90f1eee4e5769770a5b42009f98c7dcfa2a51776754c1433432c",
-    "bundleSize": 9012,
-    "bundleVersion": 20,
+    "bundleSha256": "dd2e69f3d365dede10077da409715669a036ad7e0e46e88cf7cc6d17a94150db",
+    "bundleSize": 9011,
+    "bundleVersion": 21,
     "minimumAppVersionCode": 2981,
     "schemaVersion": 1
 }
