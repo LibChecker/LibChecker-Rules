@@ -4974,6 +4974,13 @@
       "engine": "a85e30c61f7e317a151edc4451686511a595c353",
       "releases": [
         {
+          "flutter": "3.52.0-0.2.pre",
+          "dart": "3.15.0 (build 3.15.0-235.1.beta)",
+          "channel": "beta",
+          "framework": "b351702df555f55bce10eee760f8384477644750",
+          "release_date": "2026-12-19T00:41:08.813819Z"
+        },
+        {
           "flutter": "3.52.0-0.1.pre",
           "dart": "3.15.0 (build 3.15.0-235.1.beta)",
           "channel": "beta",
