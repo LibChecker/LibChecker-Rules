@@ -227,12 +227,12 @@ class BuildChartBundleTest(unittest.TestCase):
             rule for rule in read_rules(self.chart_dir) if rule["id"] == "official.itgsa"
         )
         facets = itgsa_rule["calculation"]["facets"]["items"]
-        self.assertEqual(4, itgsa_rule["revision"])
+        self.assertEqual(5, itgsa_rule["revision"])
         self.assertEqual(
             "https://www.itgsa.com/", itgsa_rule["details"]["referenceUrl"]
         )
         self.assertEqual(
-            ["voip-service-kit", "fair-runtime-memory", "security-paste-view"],
+            ["voip-service-kit", "fair-runtime-memory", "security-paste-view", "sharedview-kit"],
             [facet["id"] for facet in facets],
         )
         self.assertEqual(
@@ -244,7 +244,10 @@ class BuildChartBundleTest(unittest.TestCase):
             facets[1]["shortTitle"]["translations"],
         )
         self.assertNotIn("shortTitle", facets[2])
-
+        self.assertEqual(
+            {"en": "SharedView", "zh-Hans": "无缝动画"},
+            facets[3]["shortTitle"]["translations"],
+        )
         voip_queries = facets[0]["condition"]["value"]["dexClasses"]
         self.assertEqual("Lcom/voip/service/", voip_queries[0]["name"]["value"])
 
@@ -275,6 +278,15 @@ class BuildChartBundleTest(unittest.TestCase):
         self.assertEqual(
             "Lcom/os/widget/SecurityPasteView;",
             security_queries[0]["name"]["value"],
+        )
+        sharedview_queries = facets[3]["condition"]["value"]["dexClasses"]
+        self.assertEqual(
+            "starts_with",
+            sharedview_queries[0]["name"]["operator"],
+        )
+        self.assertEqual(
+            "Lcom/itgsa/animation/sharedview/",
+            sharedview_queries[0]["name"]["value"],
         )
 
     def test_reactivex_rule_keeps_generic_archive_and_dex_detection_paths(self) -> None:
