@@ -245,7 +245,7 @@ class BuildChartBundleTest(unittest.TestCase):
         )
         self.assertNotIn("shortTitle", facets[2])
         self.assertEqual(
-            {"en": "SharedView", "zh-Hans": "一镜到底"},
+            {"en": "SharedView", "zh-Hans": "无缝动画"},
             facets[3]["shortTitle"]["translations"],
         )
         voip_queries = facets[0]["condition"]["value"]["dexClasses"]
