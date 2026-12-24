@@ -1,6 +1,6 @@
 {
     "id": "official.itgsa",
-    "revision": 4,
+    "revision": 5,
     "source": "official",
     "title": {
         "translations": {
@@ -140,6 +140,35 @@
                                     "name": {
                                         "operator": "equal",
                                         "value": "Lcom/os/widget/SecurityPasteView;"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "sharedview-kit",
+                    "title": {
+                        "translations": {
+                            "en": "SharedView Kit",
+                            "zh-Hans": "一镜到底/无缝动画"
+                        }
+                    },
+                    "shortTitle": {
+                        "translations": {
+                            "en": "SharedView",
+                            "zh-Hans": "无缝动画"
+                        }
+                    },
+                    "condition": {
+                        "evidence": "dex_class",
+                        "operator": "contains_any",
+                        "value": {
+                            "dexClasses": [
+                                {
+                                    "name": {
+                                        "operator": "starts_with",
+                                        "value": "Lcom/itgsa/animation/sharedview/"
                                     }
                                 }
                             ]
