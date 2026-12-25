@@ -280,7 +280,7 @@ class BuildChartBundleTest(unittest.TestCase):
             rule for rule in read_rules(self.chart_dir) if rule["id"] == "official.itgsa"
         )
         facets = itgsa_rule["calculation"]["facets"]["items"]
-        self.assertEqual(5, itgsa_rule["revision"])
+        self.assertEqual(6, itgsa_rule["revision"])
         self.assertEqual(
             "https://www.itgsa.com/", itgsa_rule["details"]["referenceUrl"]
         )
@@ -303,6 +303,20 @@ class BuildChartBundleTest(unittest.TestCase):
         )
         voip_queries = facets[0]["condition"]["value"]["dexClasses"]
         self.assertEqual("Lcom/voip/service/", voip_queries[0]["name"]["value"])
+        self.assertEqual(
+            ["com.voip.service.ICallKitService"],
+            voip_queries[1]["stringConstants"],
+        )
+        self.assertEqual(
+            [
+                {
+                    "definingClass": "Landroid/os/Parcel;",
+                    "name": "writeInterfaceToken",
+                    "parameterTypes": ["Ljava/lang/String;"],
+                }
+            ],
+            voip_queries[1]["methodReferences"],
+        )
 
         fair_conditions = facets[1]["condition"]["any"]
         self.assertEqual(
@@ -332,6 +346,17 @@ class BuildChartBundleTest(unittest.TestCase):
             "Lcom/os/widget/SecurityPasteView;",
             security_queries[0]["name"]["value"],
         )
+        self.assertEqual(
+            ["os.intent.action.request_security_clip"],
+            security_queries[1]["stringConstants"],
+        )
+        self.assertEqual(
+            {"<init>", "setAction"},
+            {
+                reference["name"]
+                for reference in security_queries[1]["methodReferences"]
+            },
+        )
         sharedview_queries = facets[3]["condition"]["value"]["dexClasses"]
         self.assertEqual(
             "starts_with",
@@ -347,7 +372,7 @@ class BuildChartBundleTest(unittest.TestCase):
             rule for rule in read_rules(self.chart_dir) if rule["id"] == "official.mta"
         )
         facets = mta_rule["calculation"]["facets"]["items"]
-        self.assertEqual(1, mta_rule["revision"])
+        self.assertEqual(2, mta_rule["revision"])
         self.assertEqual("original", mta_rule["icon"]["renderMode"])
         self.assertEqual(
             "https://www.mta-trans.com/", mta_rule["details"]["referenceUrl"]
@@ -368,6 +393,17 @@ class BuildChartBundleTest(unittest.TestCase):
         self.assertEqual(
             "Lcom/mta/android/onetapsharesdk/",
             onetap_queries[0]["name"]["value"],
+        )
+        self.assertEqual(
+            ["com.mta-trans.onetap.action.BIND_SERVICE"],
+            onetap_queries[1]["stringConstants"],
+        )
+        self.assertEqual(
+            {"<init>", "setAction"},
+            {
+                reference["name"]
+                for reference in onetap_queries[1]["methodReferences"]
+            },
         )
 
     def test_reactivex_rule_keeps_generic_archive_and_dex_detection_paths(self) -> None:
