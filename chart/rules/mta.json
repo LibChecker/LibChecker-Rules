@@ -2,7 +2,6 @@
     "id": "official.mta",
     "revision": 1,
     "source": "official",
-    "releaseChannel": "preview-only",
     "title": {
         "translations": {
             "en": "MTA Capabilities",
