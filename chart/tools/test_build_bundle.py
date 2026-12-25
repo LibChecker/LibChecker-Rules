@@ -30,6 +30,7 @@ class BuildChartBundleTest(unittest.TestCase):
                 "official.flutter",
                 "official.itgsa",
                 "official.live-update-notification",
+                "official.mta",
                 "official.predictive-back-gesture",
                 "official.reactivex",
             ],
@@ -50,6 +51,7 @@ class BuildChartBundleTest(unittest.TestCase):
                         "icons/flutter.svg",
                         "icons/itgsa.svg",
                         "icons/live-update-notification.svg",
+                        "icons/mta.svg",
                         "icons/predictive-back-gesture.svg",
                         "icons/reactivex.svg",
                     ],
@@ -57,7 +59,7 @@ class BuildChartBundleTest(unittest.TestCase):
                 )
                 catalog = json.loads(archive.read("catalog.json"))
             self.assertEqual(1, catalog["schemaVersion"])
-            self.assertEqual(6, len(catalog["definitions"]))
+            self.assertEqual(7, len(catalog["definitions"]))
             self.assertTrue(
                 all("releaseChannel" not in rule for rule in catalog["definitions"])
             )
@@ -338,6 +340,34 @@ class BuildChartBundleTest(unittest.TestCase):
         self.assertEqual(
             "Lcom/itgsa/animation/sharedview/",
             sharedview_queries[0]["name"]["value"],
+        )
+
+    def test_mta_rule_keeps_all_detection_data_in_ordered_facets(self) -> None:
+        mta_rule = next(
+            rule for rule in read_rules(self.chart_dir) if rule["id"] == "official.mta"
+        )
+        facets = mta_rule["calculation"]["facets"]["items"]
+        self.assertEqual(1, mta_rule["revision"])
+        self.assertEqual("original", mta_rule["icon"]["renderMode"])
+        self.assertEqual(
+            "https://www.mta-trans.com/", mta_rule["details"]["referenceUrl"]
+        )
+        self.assertEqual(
+            ["onetap-kit"],
+            [facet["id"] for facet in facets],
+        )
+        self.assertEqual(
+            {"en": "OneTap", "zh-Hans": "一碰传"},
+            facets[0]["shortTitle"]["translations"],
+        )
+        onetap_queries = facets[0]["condition"]["value"]["dexClasses"]
+        self.assertEqual(
+            "starts_with",
+            onetap_queries[0]["name"]["operator"],
+        )
+        self.assertEqual(
+            "Lcom/mta/android/onetapsharesdk/",
+            onetap_queries[0]["name"]["value"],
         )
 
     def test_reactivex_rule_keeps_generic_archive_and_dex_detection_paths(self) -> None:
