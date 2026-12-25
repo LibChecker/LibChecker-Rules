@@ -33,7 +33,7 @@ Schema v1 只能使用[证据类型参考](#证据类型参考)中列出的证�
 5. 更新测试中的规则 ID、图标、Catalog 数量和稳定渠道内容，并为新规则的关键判定数据添加专门断言。
 6. 运行单元测试，并将预览 Bundle 生成到临时目录。
 7. 使用已知匹配和不匹配的应用验证预览规则。
-8. 按照目标分支确定的 Bundle 版本和最低应用版本，重新生成 `cloud/v1/chart.bundle` 与 `cloud/v1/manifest.json`。
+8. 使用同一个递增版本号生成 v1 兼容包和 v2 完整包，分别检查两个清单。
 9. 在同一个 Pull Request 中提交源规则、图标、测试、生成的 Bundle 和 Manifest。PR 描述中应写明证据来源与人工测试结果。
 
 从仓库根目录运行：
@@ -41,13 +41,12 @@ Schema v1 只能使用[证据类型参考](#证据类型参考)中列出的证�
 ```shell
 python3 -m unittest chart.tools.test_build_bundle
 python3 chart/tools/build_bundle.py \
-  --bundle-version 12 \
+  --bundle-version 23 \
   --channel preview \
-  --minimum-app-version-code 2981 \
   --output-dir /tmp/libchecker-chart-preview
 ```
 
-上面的数字只是示例。选择 Bundle 版本或最低应用版本前，请先检查 `chart/cloud/v1/manifest.json` 和目标分支的发布状态。
+上面的数字只是示例。选择 Bundle 版本或最低应用版本前，请先检查 `chart/cloud/{v1,v2}/manifest.json` 和目标分支的发布状态。
 
 ## 目录结构
 
@@ -59,8 +58,8 @@ python3 chart/tools/build_bundle.py \
 | `schema/v1/manifest.schema.json` | 生成后 Manifest 的机器可读 Schema。 |
 | `tools/build_bundle.py` | 校验器和确定性 Bundle 生成器。 |
 | `tools/test_build_bundle.py` | 源规则校验与 Bundle 回归测试。 |
-| `cloud/v1/chart.bundle` | LibChecker 使用的已生成 Catalog 与图标。 |
-| `cloud/v1/manifest.json` | 已生成的版本、兼容性、大小和校验和信息。 |
+| `cloud/{v1,v2}/chart.bundle` | LibChecker 使用的已生成 Catalog 与图标。 |
+| `cloud/{v1,v2}/manifest.json` | 已生成的版本、兼容性、大小和校验和信息。 |
 
 ## 最小完整规则
 
@@ -829,19 +828,17 @@ JSON Schema 定义完整的对象结构与字段限制。Python 生成器还会�
 
 ```shell
 python3 chart/tools/build_bundle.py \
-  --bundle-version 12 \
+  --bundle-version 23 \
   --channel preview \
-  --minimum-app-version-code 2981 \
   --output-dir /tmp/libchecker-chart-preview
 ```
 
-生成目标分支最终制品时，省略 `--output-dir`，文件会写入 `chart/cloud/v1/`：
+生成目标分支最终制品时，省略 `--output-dir`，文件会写入 `chart/cloud/`：
 
 ```shell
 python3 chart/tools/build_bundle.py \
-  --bundle-version 12 \
-  --channel preview \
-  --minimum-app-version-code 2981
+  --bundle-version 23 \
+  --channel preview
 ```
 
 ### 命令行参数
@@ -850,10 +847,12 @@ python3 chart/tools/build_bundle.py \
 | --- | --- | --- | --- | --- |
 | `--bundle-version` | 是 | 大于 `0` 的整数 | 无 | 目标分支单调递增的发布版本。 |
 | `--channel` | 否 | `preview`、`stable` | `preview` | Preview 包含全部规则；Stable 排除 `preview-only`。 |
-| `--minimum-app-version-code` | 否 | 不小于 `0` 的整数 | `0` | 能安全加载 Bundle 中所有规则的首个 LibChecker Version Code。 |
-| `--output-dir` | 否 | 文件系统路径 | `chart/cloud/v1/` | Bundle 与 Manifest 的输出目录。 |
+| `--minimum-app-version-code` | 否 | 非负整数 | 未设置 | 仅用于单包校验，必须指定独立的临时输出目录。含不支持的规则时构建失败。 |
+| `--output-dir` | 否 | 文件系统路径 | `chart/cloud/` | 双包输出根目录，或单包校验目录。 |
 
-如果规则只使用已发布客户端支持的证据和计算能力，可以沿用目标分支当前兼容的最低应用版本。规则依赖新的客户端能力时，应先协调客户端修改，并填写首个兼容版本的准确 Version Code。不要猜测该值。只有所有仍受支持的客户端都兼容时，才可以发布 `0`。
+两个目录都使用 schema 1。先按渠道筛选，再为 v1（2729）排除不支持的整条判断规则或完整维度。保留组合条件的原义，移除没有剩余维度的规则。v2（2981）必须支持全部入选规则。新增证据时在 `EVIDENCE_MINIMUM_APP_VERSION` 登记首个支持版本。超出 v2 能力时需增加新的发布目录并协调客户端更新，保留旧目录的兼容范围。
+
+首次切换时先发布 v2，再发布读取 v2 的客户端，最后替换 v1。仍读取 v1 的客户端都将获得兼容包。以后每次构建都要同时检查两个目录的清单、规则和图标。
 
 ### 生成结果
 

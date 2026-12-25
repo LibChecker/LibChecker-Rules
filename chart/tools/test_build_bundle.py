@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -7,6 +8,8 @@ from pathlib import Path
 
 from chart.tools.build_bundle import (
     build_bundle,
+    build_release,
+    compatible_rules,
     calculation_version_floor,
     read_rules,
     validate_calculation,
@@ -58,6 +61,54 @@ class BuildChartBundleTest(unittest.TestCase):
             self.assertTrue(
                 all("releaseChannel" not in rule for rule in catalog["definitions"])
             )
+
+    def test_release_preserves_shared_facets_and_only_referenced_icons(self) -> None:
+        full = read_rules(self.chart_dir)
+        legacy = [rule for rule in full if rule["id"] not in {
+            "official.adaptive-icon", "official.live-update-notification"
+        }]
+        with tempfile.TemporaryDirectory() as output:
+            build_release(self.chart_dir, Path(output), 23, "preview")
+            for name, version, expected in [("v1", 2729, legacy), ("v2", 2981, full)]:
+                folder = Path(output) / name
+                manifest = json.loads((folder / "manifest.json").read_bytes())
+                data = (folder / "chart.bundle").read_bytes()
+                self.assertEqual(version, manifest["minimumAppVersionCode"])
+                self.assertEqual(23, manifest["bundleVersion"])
+                self.assertEqual(len(data), manifest["bundleSize"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), manifest["bundleSha256"])
+                with zipfile.ZipFile(folder / "chart.bundle") as archive:
+                    self.assertEqual({"catalog.json"} | {r["icon"]["asset"] for r in expected},
+                                     set(archive.namelist()))
+                    self.assertEqual(expected, json.loads(archive.read("catalog.json"))["definitions"])
+
+    def test_filter_never_weakens_conditions_or_mutates_full_rules(self) -> None:
+        rules = {r["id"]: r for r in read_rules(self.chart_dir)}
+        facets = rules["official.itgsa"]
+        items = facets["calculation"]["facets"]["items"]
+        supported = deepcopy(items[0])
+        predicate = rules["official.flutter"]
+        nested = {"any": [supported["condition"], {"not": {"evidence": "requested_permission"}}]}
+        items[0]["condition"] = nested
+        predicate["calculation"]["predicate"] = {"condition": nested}
+        source = [predicate, facets]
+        original = deepcopy(source)
+        filtered = compatible_rules(source, 2955)
+        self.assertEqual(1, len(filtered))
+        self.assertEqual(items[1:], filtered[0]["calculation"]["facets"]["items"])
+        self.assertEqual(original, source)
+        self.assertEqual(original, compatible_rules(source, 2981))
+        del items[1:]
+        with self.assertRaisesRegex(ValueError, "No compatible"):
+            compatible_rules(source, 2955)
+
+    def test_stable_release_omits_preview_rules_from_both_bundles(self) -> None:
+        with tempfile.TemporaryDirectory() as output:
+            build_release(self.chart_dir, Path(output), 23, "stable")
+            for name in ("v1", "v2"):
+                with zipfile.ZipFile(Path(output) / name / "chart.bundle") as archive:
+                    self.assertEqual(read_rules(self.chart_dir, channel="stable"),
+                                     json.loads(archive.read("catalog.json"))["definitions"])
 
     def test_preview_requires_package_evidence_client(self) -> None:
         with tempfile.TemporaryDirectory() as output:

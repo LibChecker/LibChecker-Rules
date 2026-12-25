@@ -462,6 +462,33 @@ def calculation_version_floor(calculation: dict) -> int:
     return max(condition_version_floor(item["condition"]) for item in calculation["facets"]["items"])
 
 
+def compatible_rules(rules: list[dict], version: int) -> list[dict]:
+    result = []
+    for rule in rules:
+        calculation = rule["calculation"]
+        if calculation_version_floor(calculation) <= version:
+            result.append(rule)
+        elif calculation["kind"] == "facets":
+            facets = calculation["facets"]
+            items = [
+                item for item in facets["items"]
+                if condition_version_floor(item["condition"]) <= version
+            ]
+            if items:
+                filtered = {**calculation, "facets": {**facets, "items": items}}
+                result.append({**rule, "calculation": filtered})
+    if not result:
+        raise ValueError(f"No compatible chart rules for version {version}")
+    return result
+
+
+def build_release(chart_dir: Path, output_dir: Path, bundle_version: int, channel: str) -> None:
+    rules = read_rules(chart_dir, channel=channel)
+    legacy = compatible_rules(rules, 2729)
+    write_bundle(chart_dir, output_dir / "v2", bundle_version, rules, 2981)
+    write_bundle(chart_dir, output_dir / "v1", bundle_version, legacy, 2729)
+
+
 def build_bundle(
     chart_dir: Path,
     output_dir: Path,
@@ -470,6 +497,16 @@ def build_bundle(
     minimum_app_version_code: int = 0,
 ) -> dict:
     rules = read_rules(chart_dir, channel=channel)
+    return write_bundle(chart_dir, output_dir, bundle_version, rules, minimum_app_version_code)
+
+
+def write_bundle(
+    chart_dir: Path,
+    output_dir: Path,
+    bundle_version: int,
+    rules: list[dict],
+    minimum_app_version_code: int,
+) -> dict:
     for rule in rules:
         required = calculation_version_floor(rule["calculation"])
         if minimum_app_version_code < required:
@@ -514,16 +551,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build LibChecker chart rules")
     parser.add_argument("--bundle-version", type=int, required=True)
     parser.add_argument("--channel", choices=sorted(BUILD_CHANNELS), default="preview")
-    parser.add_argument("--minimum-app-version-code", type=int, default=0)
+    parser.add_argument("--minimum-app-version-code", type=int, help="Single bundle only, requires --output-dir")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     if args.bundle_version < 1:
         parser.error("--bundle-version must be positive")
-    if args.minimum_app_version_code < 0:
+    if args.minimum_app_version_code is not None and args.minimum_app_version_code < 0:
         parser.error("--minimum-app-version-code cannot be negative")
 
     chart_dir = Path(__file__).resolve().parents[1]
-    output_dir = args.output_dir or chart_dir / "cloud" / "v1"
+    cloud = chart_dir / "cloud"
+    if args.minimum_app_version_code is None:
+        build_release(chart_dir, args.output_dir or cloud, args.bundle_version, args.channel)
+        print(f"Built v1 and v2 chart bundles, release {args.bundle_version}")
+        return
+    output_dir = args.output_dir
+    if output_dir is None or output_dir.resolve() in {cloud / "v1", cloud / "v2"}:
+        parser.error("Single bundle builds require --output-dir outside the release directories")
     manifest = build_bundle(
         chart_dir,
         output_dir,

@@ -54,8 +54,7 @@ LibChecker build.
    channel contents. Add focused assertions for the new detection data.
 6. Run the unit tests and build a preview bundle in a temporary directory.
 7. Test the preview rule with known matching and non-matching apps.
-8. Regenerate `cloud/v1/chart.bundle` and `cloud/v1/manifest.json` with the
-   bundle version and minimum app version agreed for the target branch.
+8. Rebuild the v1 compatibility and v2 full bundles with one increasing release number and check both manifests.
 9. Submit the source rule, icon, tests, generated bundle, and manifest in one
    pull request. Include your evidence source and manual test results in the PR
    description.
@@ -65,13 +64,12 @@ Run commands from the repository root:
 ```shell
 python3 -m unittest chart.tools.test_build_bundle
 python3 chart/tools/build_bundle.py \
-  --bundle-version 12 \
+  --bundle-version 23 \
   --channel preview \
-  --minimum-app-version-code 2981 \
   --output-dir /tmp/libchecker-chart-preview
 ```
 
-The numbers above are examples. Read `chart/cloud/v1/manifest.json` and the
+The numbers above are examples. Read `chart/cloud/{v1,v2}/manifest.json` and the
 target branch before choosing a bundle version or minimum app version.
 
 ## Repository layout
@@ -84,8 +82,8 @@ target branch before choosing a bundle version or minimum app version.
 | `schema/v1/manifest.schema.json` | Machine-readable schema for the generated manifest. |
 | `tools/build_bundle.py` | Validator and deterministic bundle generator. |
 | `tools/test_build_bundle.py` | Source validation and bundle regression tests. |
-| `cloud/v1/chart.bundle` | Generated catalog and icons consumed by LibChecker. |
-| `cloud/v1/manifest.json` | Generated version, compatibility, size, and checksum metadata. |
+| `cloud/{v1,v2}/chart.bundle` | Generated catalog and icons consumed by LibChecker. |
+| `cloud/{v1,v2}/manifest.json` | Generated version, compatibility, size, and checksum metadata. |
 
 ## Minimal rule
 
@@ -922,19 +920,17 @@ modify tracked generated files:
 
 ```shell
 python3 chart/tools/build_bundle.py \
-  --bundle-version 12 \
+  --bundle-version 23 \
   --channel preview \
-  --minimum-app-version-code 2981 \
   --output-dir /tmp/libchecker-chart-preview
 ```
 
-For the final branch artifact, omit `--output-dir` to write to `chart/cloud/v1/`:
+For the final branch artifact, omit `--output-dir` to write to `chart/cloud/`:
 
 ```shell
 python3 chart/tools/build_bundle.py \
-  --bundle-version 12 \
-  --channel preview \
-  --minimum-app-version-code 2981
+  --bundle-version 23 \
+  --channel preview
 ```
 
 Builder arguments:
@@ -943,13 +939,19 @@ Builder arguments:
 | --- | --- | --- |
 | `--bundle-version` | Yes | Positive, monotonically increasing publication version for the target branch. |
 | `--channel` | No | `preview` by default, or `stable`. Preview includes both release channels; stable excludes `preview-only`. |
-| `--minimum-app-version-code` | No | First LibChecker version code that can safely load every rule in the bundle. Defaults to `0`, which should only be published when all supported clients are compatible. |
-| `--output-dir` | No | Destination directory. Defaults to `chart/cloud/v1/`. |
+| `--minimum-app-version-code` | No | Strict single-bundle check. Requires a separate temporary output directory and rejects unsupported rules. |
+| `--output-dir` | No | Parent of both releases (default `chart/cloud/`) or destination for a single check. |
 
-If the rule uses only evidence and calculation features already supported by
-the published app, retain the branch's compatible minimum app version. If it
-depends on a new client capability, coordinate the app change first and set the
-exact first compatible version code. Do not guess this number.
+Both directories use schema 1. After channel selection, v1 (2729) drops
+unsupported predicates and individual unsupported facets. Keep compound
+conditions intact and omit rules with no remaining facets. v2 (2981) must
+support every selected rule. Register new evidence in
+`EVIDENCE_MINIMUM_APP_VERSION`. For capabilities beyond v2, add a new
+directory and coordinate client support while preserving existing floors.
+
+During rollout, publish v2 first, release the client reading v2, then replace
+v1. All clients still reading v1 receive the compatibility subset. Check both
+manifests, catalogs and icon sets on each release.
 
 The builder:
 
