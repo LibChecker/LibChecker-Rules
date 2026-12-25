@@ -178,7 +178,7 @@ class BuildChartBundleTest(unittest.TestCase):
                 catalog = json.loads(archive.read("catalog.json"))
 
         self.assertEqual(
-            ["official.flutter", "official.itgsa", "official.reactivex"],
+            ["official.flutter", "official.itgsa", "official.mta", "official.reactivex"],
             [rule["id"] for rule in catalog["definitions"]],
         )
         self.assertEqual(123, manifest["minimumAppVersionCode"])
