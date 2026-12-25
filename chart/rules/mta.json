@@ -1,6 +1,6 @@
 {
     "id": "official.mta",
-    "revision": 1,
+    "revision": 2,
     "source": "official",
     "title": {
         "translations": {
@@ -62,6 +62,24 @@
                                         "operator": "starts_with",
                                         "value": "Lcom/mta/android/onetapsharesdk/"
                                     }
+                                },
+                                {
+                                    "stringConstants": [
+                                        "com.mta-trans.onetap.action.BIND_SERVICE"
+                                    ],
+                                    "methodReferences": [
+                                        {
+                                            "definingClass": "Landroid/content/Intent;",
+                                            "name": "<init>",
+                                            "parameterTypes": [
+                                                "Ljava/lang/String;"
+                                            ]
+                                        },
+                                        {
+                                            "definingClass": "Landroid/content/Intent;",
+                                            "name": "setAction"
+                                        }
+                                    ]
                                 }
                             ]
                         }
