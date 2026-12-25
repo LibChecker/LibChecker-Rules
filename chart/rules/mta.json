@@ -1,0 +1,75 @@
+{
+    "id": "official.mta",
+    "revision": 1,
+    "source": "official",
+    "releaseChannel": "preview-only",
+    "title": {
+        "translations": {
+            "en": "MTA Capabilities",
+            "zh-Hans": "互传联盟开放能力"
+        }
+    },
+    "details": {
+        "description": {
+            "translations": {
+                "en": "The Mutual Transmission Alliance (MTA) is an open, non-profit industry organization co-founded by OPPO, vivo, and Xiaomi, with core members including OPPO, HONOR, vivo, Xiaomi, and other hardware manufacturers. The alliance develops cross-brand short-range wireless file transfer standards using a mobile peer-to-peer protocol with BLE discovery and Wi-Fi P2P direct transfer, enabling high-speed file sharing across brands without internet access or third-party apps.",
+                "zh-Hans": "互传联盟（MTA）是由 OPPO、vivo、小米联合发起的开放性、非营利性行业组织，核心成员包括 OPPO、荣耀、vivo、小米等智能硬件厂商。联盟致力于制定跨品牌近距离无线文件传输标准，通过移动点对点快速传输协议，借助 BLE 蓝牙广播发现与 Wi-Fi P2P 直连，实现无需网络或第三方应用的跨品牌设备文件高速互传。"
+            }
+        },
+        "referenceUrl": "https://www.mta-trans.com/"
+    },
+    "icon": {
+        "asset": "icons/mta.svg",
+        "renderMode": "original",
+        "tintRole": "on_surface"
+    },
+    "calculation": {
+        "kind": "facets",
+        "facets": {
+            "matchedTitle": {
+                "translations": {
+                    "en": "MTA apps",
+                    "zh-Hans": "互传联盟开放能力"
+                }
+            },
+            "unmatchedTitle": {
+                "translations": {
+                    "en": "Other apps",
+                    "zh-Hans": "其他应用"
+                }
+            },
+            "items": [
+                {
+                    "id": "onetap-kit",
+                    "title": {
+                        "translations": {
+                            "en": "OneTap Kit",
+                            "zh-Hans": "一碰传服务"
+                        }
+                    },
+                    "shortTitle": {
+                        "translations": {
+                            "en": "OneTap",
+                            "zh-Hans": "一碰传"
+                        }
+                    },
+                    "condition": {
+                        "evidence": "dex_class",
+                        "operator": "contains_any",
+                        "value": {
+                            "dexClasses": [
+                                {
+                                    "name": {
+                                        "operator": "starts_with",
+                                        "value": "Lcom/mta/android/onetapsharesdk/"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "fingerprint": "artifact"
+}
