@@ -8,6 +8,13 @@ associate stable library UUIDs with bounded detection probes, optional remote
 lookups, and presentation fields. Existing rule detail JSON files remain
 independent from SDK details configuration.
 
+Keep the catalog schema at version 1. Clients supporting only definition v1/v2
+read `entries` and ignore the optional `entries_v3` array. Clients supporting
+the extension merge both arrays before validation and lookup. Older builds
+without the extension still show normal library descriptions for v3 SDKs.
+The generator checks UUID ownership, native names and entry limits across
+both arrays. Deploy the reader first to preserve v3 detection during rollout.
+
 Definitions are data, not executable code. The client accepts only the
 versioned operators and hard limits represented by the schemas under
 `schemas/`. Version 1 supports the Flutter binary probe. Version 2 adds bounded

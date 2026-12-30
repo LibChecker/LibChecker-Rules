@@ -356,6 +356,7 @@ def build_catalog():
     uuid_owners = {}
     native_library_owners = {}
     entries = []
+    entries_v3 = []
     for path in sorted(SDKS_DIR.glob("*/definition.json")):
         data = load_json(path)
         sdk_id, target_uuids = validate_definition(path, data)
@@ -378,10 +379,13 @@ def build_catalog():
                 if owner != sdk_id:
                     raise ValueError(f"Native library name {name} belongs to both {owner} and {sdk_id}")
             entry["native_library_names"] = data["native_library_names"]
-        entries.append(entry)
+        if data["schema_version"] == 3:
+            entries_v3.append(entry)
+        else:
+            entries.append(entry)
     if not entries:
         raise ValueError("No SDK detail definitions found")
-    if len(entries) > MAX_CATALOG_ENTRIES:
+    if len(entries) + len(entries_v3) > MAX_CATALOG_ENTRIES:
         raise ValueError("Too many SDK detail definitions")
     missing_jetpack_uuids = collect_jetpack_rule_uuids() - uuid_owners.keys()
     if missing_jetpack_uuids:
@@ -389,7 +393,10 @@ def build_catalog():
             "Jetpack rules missing SDK details: "
             + ", ".join(sorted(missing_jetpack_uuids))
         )
-    return {"schema_version": 1, "entries": entries}
+    catalog = {"schema_version": 1, "entries": entries}
+    if entries_v3:
+        catalog["entries_v3"] = entries_v3
+    return catalog
 
 
 def serialized_catalog():
@@ -410,7 +417,9 @@ def check_catalog():
     expected = serialized_catalog()
     if not CATALOG_PATH.exists() or CATALOG_PATH.read_text(encoding="utf-8") != expected:
         raise ValueError("sdk-details/catalog.json is stale; run validate.py --write")
-    print(f"Validated {len(json.loads(expected)['entries'])} SDK detail definitions")
+    catalog = json.loads(expected)
+    count = len(catalog["entries"]) + len(catalog.get("entries_v3", []))
+    print(f"Validated {count} SDK detail definitions")
 
 
 def main():

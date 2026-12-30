@@ -32,7 +32,6 @@ class ValidateTest(unittest.TestCase):
         self.assertTrue(
             {
                 "flutter",
-                "unity",
                 *[
                     item["sdk_id"]
                     for item in generate_androidx_definitions.ANDROIDX_DEFINITIONS
@@ -100,9 +99,20 @@ class ValidateTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate.validate_definition(path, changed)
 
+    def test_catalog_separates_definitions_by_client_support(self):
+        catalog = validate.build_catalog()
+        seen = set()
+        for group, versions in (("entries", {1, 2}), ("entries_v3", {3})):
+            for entry in catalog[group]:
+                definition = validate.load_json(validate.ROOT / entry["definition"])
+                self.assertIn(definition["schema_version"], versions)
+                self.assertNotIn(entry["sdk_id"], seen)
+                seen.add(entry["sdk_id"])
+        self.assertEqual({p.parent.name for p in validate.SDKS_DIR.glob("*/definition.json")}, seen)
+
     def test_unity_catalog_exports_native_library_names(self):
         catalog = validate.load_json(validate.CATALOG_PATH)
-        entry, = (entry for entry in catalog["entries"] if entry["sdk_id"] == "unity")
+        entry, = (entry for entry in catalog["entries_v3"] if entry["sdk_id"] == "unity")
         self.assertEqual(["libyuanshen.so"], entry["native_library_names"])
 
     def test_rejects_native_library_name_owned_by_two_sdks(self):

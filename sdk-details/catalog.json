@@ -225,7 +225,9 @@
         "AEF9680F-4A43-4EDC-A5B8-8119D23BCD21"
       ],
       "definition": "sdk-details/sdks/flutter/definition.json"
-    },
+    }
+  ],
+  "entries_v3": [
     {
       "sdk_id": "unity",
       "library_uuids": [
